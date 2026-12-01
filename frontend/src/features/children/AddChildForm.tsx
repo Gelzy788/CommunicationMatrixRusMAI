@@ -10,7 +10,7 @@ import { ApiError } from '@/lib/api/errors'
 import { CHILD_NAME_MAX_LENGTH, localDateString } from '@/lib/validation'
 
 import { useCreateChild } from './hooks'
-import type { Child, CreateChildInput} from './mocks'
+import type { Child, CreateChildInput } from './mocks'
 
 const schema = z.object({
   name: z.string().trim().min(1, 'Введите имя ребёнка.').max(CHILD_NAME_MAX_LENGTH),

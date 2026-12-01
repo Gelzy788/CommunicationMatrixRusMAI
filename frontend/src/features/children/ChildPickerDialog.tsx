@@ -141,14 +141,10 @@ function ChildPickerContent({ childrenQuery, onContinue }: ContentProps) {
 
           <div
             className={
-              isEmpty || !childrenQuery.isSuccess
-                ? 'grid'
-                : 'grid gap-3 sm:grid-cols-[1fr_1.8fr]'
+              isEmpty || !childrenQuery.isSuccess ? 'grid' : 'grid gap-3 sm:grid-cols-[1fr_1.8fr]'
             }
           >
-            <DialogClose render={<Button type="button" variant="outline" />}>
-              Отмена
-            </DialogClose>
+            <DialogClose render={<Button type="button" variant="outline" />}>Отмена</DialogClose>
 
             {childrenQuery.isSuccess && !isEmpty && (
               <Button
