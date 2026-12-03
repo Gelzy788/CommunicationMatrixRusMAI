@@ -14,7 +14,8 @@ body {
 }
 
 body {
-  font-family: Arial, 'DejaVu Sans', sans-serif;
+  /* MatrixFont регистрируется в MatrixPdfService (FONT_FAMILY) */
+  font-family: 'MatrixFont', sans-serif;
   color: #171717;
 }
 
