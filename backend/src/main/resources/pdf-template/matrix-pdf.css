@@ -14,7 +14,8 @@ body {
 }
 
 body {
-  font-family: Arial, 'DejaVu Sans', sans-serif;
+  /* MatrixFont регистрируется в MatrixPdfService (FONT_FAMILY) */
+  font-family: 'MatrixFont', sans-serif;
   color: #171717;
 }
 
@@ -86,24 +87,25 @@ body {
   padding: 0 1px;
 }
 
-/* Цвета при печати точно как на экране. */
-.matrix-cell.notused {
+/* Цвета при печати точно как на экране.
+   Селекторы начинаются с ".matrix td", иначе их перебивает белый фон из ".matrix td.matrix-cell". */
+.matrix td.matrix-cell.notused {
   background-color: #fff;
 }
 
-.matrix-cell.emerging {
+.matrix td.matrix-cell.emerging {
   background-color: #ffe680;
 }
 
-.matrix-cell.mastered {
+.matrix td.matrix-cell.mastered {
   background-color: #ffad75;
 }
 
-.matrix-cell.surpassed {
+.matrix td.matrix-cell.surpassed {
   background-color: #cecece;
 }
 
-.matrix-cell.unanswered {
+.matrix td.matrix-cell.unanswered {
   background-color: #edf4fa;
 }
 
