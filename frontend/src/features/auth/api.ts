@@ -1,20 +1,25 @@
+import type { RegisterInput, User } from '@/features/auth/types'
 import { apiRequest } from '@/lib/api/client'
+import { ApiError } from '@/lib/api/errors'
 
 export type LoginInputs = {
   email: string
   password: string
 }
 
-export type User = {
-  id: number
-  email: string
-  fullName: string
+export function registerAccount(body: RegisterInput) {
+  return apiRequest<User>('/api/auth/register', { method: 'POST', body })
 }
 
 export const login = (loginInputs: LoginInputs) => {
   return apiRequest<User>('/api/auth/login', { method: 'POST', body: loginInputs })
 }
 
-export const getMe = (signal?: AbortSignal) => {
-  return apiRequest<User>('/api/auth/me', { signal })
+export async function getMe(signal: AbortSignal) {
+  try {
+    return await apiRequest<User>('/api/auth/me', { signal })
+  } catch (error) {
+    if (error instanceof ApiError && error.code === 'UNAUTHORIZED') return null
+    throw error
+  }
 }
