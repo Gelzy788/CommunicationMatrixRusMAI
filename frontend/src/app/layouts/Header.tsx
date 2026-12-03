@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router'
 
+import { useMe } from '@/features/auth/hooks'
 import arrowIcon from '@/assets/arrow.svg'
 import burgerIcon from '@/assets/burger.svg'
 import clipboardIcon from '@/assets/clipboard.svg'
@@ -14,12 +15,10 @@ import { Button } from '@/components/ui/button'
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { cn } from '@/lib/utils'
 
-/** Основной компонент. Монтируются компоненты навигации для больших и маленьких 
-экранов. Показывается лишь 1, в зависимости от размера экрана пользователя. */
 export function Header() {
-  // Заглушка до появления авторизации
-  const isAuthenticated = true
-  const userName = 'Анна Иванова'
+  const { data: user } = useMe()
+  const isAuthenticated = Boolean(user)
+  const userName = user?.fullName ?? ''
 
   return (
     <header className="sticky top-0 z-10 border-b border-border bg-background lg:border-b-0">
@@ -34,13 +33,10 @@ export function Header() {
   )
 }
 
-/** Общие пропсы для меню ПК и мобилки: что показать, решает только Header() */
 type MenuProps = {
   isAuthenticated: boolean
   userName: string
 }
-
-// ---------- ПК (≥ lg) ----------
 
 type NavItem = {
   to: string
@@ -59,9 +55,6 @@ const authDesktopNav: NavItem[] = [
   { to: '/results', label: 'Мои результаты' },
 ]
 
-/**
- * Навигация для ПК. На мобилке скрыта через `hidden lg:flex`, там вместо неё MobileMenu.
- */
 function DesktopNav({ isAuthenticated, userName }: MenuProps) {
   const items = isAuthenticated ? authDesktopNav : guestDesktopNav
 
@@ -104,8 +97,6 @@ function DesktopNav({ isAuthenticated, userName }: MenuProps) {
   )
 }
 
-// ---------- Мобильные экраны (< lg): бургер + полноэкранное меню ----------
-
 type MobileNavItem = NavItem & {
   icon: ReactNode
 }
@@ -128,10 +119,6 @@ const guestMobileNav: MobileNavItem[] = [
   { to: '/about', label: 'О проекте', icon: <NavIcon src={heartIcon} /> },
 ]
 
-/**
- * Бургер и полноэкранное меню для мобилки (на ПК скрыто через `lg:hidden`).
- * Каждая ссылка обёрнута в SheetClose, чтобы меню закрывалось при переходе.
- */
 function MobileMenu({ isAuthenticated, userName }: MenuProps) {
   const items = isAuthenticated ? authMobileNav : guestMobileNav
 
@@ -155,7 +142,6 @@ function MobileMenu({ isAuthenticated, userName }: MenuProps) {
         showCloseButton={false}
         className="max-h-dvh gap-0 overflow-y-auto bg-background"
       >
-        {/* Шапка внутри меню повторяет обычную: лого + крестик на месте бургера */}
         <div className="page-container flex h-(--header-height) shrink-0 items-center">
           <SheetClose nativeButton={false} render={<Link to="/" className="shrink-0" />}>
             <img src={logoIcon} alt="Слова" width={111} height={32} />

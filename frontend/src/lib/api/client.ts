@@ -44,7 +44,7 @@ function readCsrfCookie() {
 }
 
 //запрашиваем токен у сервера
-function refreshCsrf() {
+export function refreshCsrf() {
   pendingCsrf ??= send('/api/auth/csrf', { cache: 'no-store' })
     .then(() => {
       const token = readCsrfCookie()
