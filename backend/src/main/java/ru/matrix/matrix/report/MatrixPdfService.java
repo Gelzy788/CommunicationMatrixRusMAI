@@ -22,7 +22,6 @@ public class MatrixPdfService {
     private static final String TEMPLATE = "pdf-template/matrix-pdf";
     private static final String ASSETS_DIR = "pdf-template/";
     private static final String FONT_PATH = ASSETS_DIR + "fonts/MatrixFont.ttf";
-    /** Должно совпадать с font-family в matrix-pdf.css */
     private static final String FONT_FAMILY = "MatrixFont";
 
     private final TemplateEngine templateEngine;
@@ -50,7 +49,6 @@ public class MatrixPdfService {
         ctx.setVariable("cssById", cssById);
         String html = templateEngine.process(TEMPLATE, ctx);
 
-        // jsoup терпим к HTML5, рендерер получает уже валидный DOM
         org.w3c.dom.Document dom = new W3CDom().fromJsoup(Jsoup.parse(html, baseUri));
 
         try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {

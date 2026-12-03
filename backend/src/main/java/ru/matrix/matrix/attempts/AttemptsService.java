@@ -70,6 +70,16 @@ public class AttemptsService {
         attemptRepository.delete(findAttempt(attemptId, parentId));
     }
 
+    // Результат прохождения матрицы для отчётов (PDF, письмо в логоцентр).
+    // Чужое прохождение или прохождение другой методики выглядит как отсутствующее: 404
+    public AttemptResult getMatrixResult(Long attemptId, Long parentId) {
+        AttemptEntity attempt = findAttempt(attemptId, parentId);
+        if (attempt.getTestType() != TestType.COMMUNICATION_MATRIX) {
+            throw new ApiException(ErrorCode.NOT_FOUND);
+        }
+        return attemptJsonMapper.fromJson(attempt.getTestResult());
+    }
+
     // Someone else's attempt looks the same as a missing one: 404
     private AttemptEntity findAttempt(Long attemptId, Long parentId) {
         return attemptRepository.findByIdAndParentId(attemptId, parentId)
