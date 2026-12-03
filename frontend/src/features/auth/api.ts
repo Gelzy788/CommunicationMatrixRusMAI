@@ -14,3 +14,7 @@ export type User = {
 export const login = (loginInputs: LoginInputs) => {
   return apiRequest<User>('/api/auth/login', { method: 'POST', body: loginInputs })
 }
+
+export const getMe = (signal?: AbortSignal) => {
+  return apiRequest<User>('/api/auth/me', { signal })
+}

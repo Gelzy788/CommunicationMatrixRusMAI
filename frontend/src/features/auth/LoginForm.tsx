@@ -1,7 +1,7 @@
 import { EyeIcon, EyeOffIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { z } from 'zod'
 
 import { Button } from '@/components/ui/button'
@@ -22,6 +22,7 @@ const schema = z.object({
 })
 
 export function LoginForm() {
+  const navigate = useNavigate()
   const [passwordVisible, setPasswordVisible] = useState(false)
   const {
     register,
@@ -30,7 +31,13 @@ export function LoginForm() {
   } = useForm<LoginInputs>({ resolver: zodResolver(schema) })
 
   const { mutate, isPending, error: loginError } = useLogin()
-  const onSubmit = handleSubmit((data) => mutate(data))
+  const onSubmit = handleSubmit((data) => {
+    mutate(data, {
+      onSuccess: () => {
+        void navigate('/profile', { replace: true })
+      },
+    })
+  })
   const wrongLogin = loginError instanceof ApiError && loginError.code === 'INVALID_CREDENTIALS'
 
   return (
