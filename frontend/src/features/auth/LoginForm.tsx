@@ -1,19 +1,44 @@
 import { EyeIcon, EyeOffIcon } from 'lucide-react'
 import { useState } from 'react'
+import { useForm } from 'react-hook-form'
 import { Link } from 'react-router'
+import { z } from 'zod'
 
 import { Button } from '@/components/ui/button'
-import { Field, FieldLabel } from '@/components/ui/field'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { EMAIL_MAX_LENGTH, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from '@/lib/validation'
+import { zodResolver } from '@hookform/resolvers/zod'
+import type { LoginInputs } from './api'
+import { useLogin } from './hooks'
+
+const schema = z.object({
+  email: z.email('Введите корректный email').max(EMAIL_MAX_LENGTH, 'Слишком длинный email'),
+  password: z
+    .string()
+    .min(PASSWORD_MIN_LENGTH, 'Минимальная длина пароля - 8 символов')
+    .max(PASSWORD_MAX_LENGTH, 'Слишком длинный пароль'),
+})
 
 export function LoginForm() {
   const [passwordVisible, setPasswordVisible] = useState(false)
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginInputs>({ resolver: zodResolver(schema) })
+
+  const { mutate, isPending } = useLogin()
+  const onSubmit = handleSubmit((data) => mutate(data))
 
   return (
     <form
+      noValidate
       aria-labelledby="login-title"
       className="flex flex-col gap-4 bg-background lg:rounded-xl lg:p-8 lg:ring-1 lg:ring-border"
-      onSubmit={(event) => event.preventDefault()}
+      onSubmit={(e) => {
+        void onSubmit(e)
+      }}
     >
       <h1 id="login-title" className="text-h1 lg:text-h2">
         Добро пожаловать!
@@ -30,12 +55,16 @@ export function LoginForm() {
         </FieldLabel>
         <Input
           id="email"
+          aria-invalid={Boolean(errors.email)}
+          aria-describedby={errors.email ? 'login-email-error' : undefined}
           type="email"
           autoComplete="username"
           placeholder="anna@example.com"
           className="bg-background placeholder:text-subtle lg:px-3 lg:text-small"
           required
+          {...register('email')}
         />
+        <FieldError id="login-email-error">{errors.email?.message}</FieldError>
       </Field>
       <Field className="gap-1">
         <FieldLabel htmlFor="password" className="text-label lg:text-muted-foreground">
@@ -44,11 +73,14 @@ export function LoginForm() {
         <div className="relative">
           <Input
             id="password"
+            aria-invalid={Boolean(errors.password)}
+            aria-describedby={errors.password ? 'login-password-error' : undefined}
             type={passwordVisible ? 'text' : 'password'}
             autoComplete="current-password"
             placeholder="••••••••••"
             className="bg-background pr-12 placeholder:text-subtle lg:px-3 lg:text-small"
             required
+            {...register('password')}
           />
           <button
             type="button"
@@ -59,8 +91,13 @@ export function LoginForm() {
             {passwordVisible ? <EyeOffIcon className="size-5" /> : <EyeIcon className="size-5" />}
           </button>
         </div>
+        <FieldError id="login-password-error">{errors.password?.message}</FieldError>
       </Field>
-      <Button type="submit" className="w-full text-body font-medium lg:text-label">
+      <Button
+        type="submit"
+        className="w-full text-body font-medium lg:text-label"
+        disabled={isPending}
+      >
         Войти
       </Button>
       <Link

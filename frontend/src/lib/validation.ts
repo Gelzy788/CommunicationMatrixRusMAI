@@ -1,4 +1,7 @@
 export const CHILD_NAME_MAX_LENGTH = 255
+export const EMAIL_MAX_LENGTH = 254
+export const PASSWORD_MAX_LENGTH = 127
+export const PASSWORD_MIN_LENGTH = 8
 
 export function localDateString(date = new Date()) {
   const month = String(date.getMonth() + 1).padStart(2, '0')
