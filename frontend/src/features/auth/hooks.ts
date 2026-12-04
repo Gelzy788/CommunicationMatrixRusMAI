@@ -1,0 +1,43 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+
+import { getMe, login, registerAccount } from '@/features/auth/api.ts'
+import { refreshCsrf } from '@/lib/api/client'
+
+const userKey = ['auth', 'me'] as const
+
+export function useMe() {
+  return useQuery({
+    queryKey: userKey,
+    queryFn: ({ signal }) => getMe(signal),
+    retry: false,
+  })
+}
+
+export function useRegister() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: registerAccount,
+    gcTime: 0,
+    onSuccess: async (user) => {
+      await queryClient.cancelQueries({ queryKey: userKey })
+      queryClient.setQueryData(userKey, user)
+
+      void refreshCsrf().catch(() => undefined)
+    },
+  })
+}
+
+export const useLogin = () => {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: login,
+    gcTime: 0,
+    onSuccess: async (user) => {
+      await queryClient.cancelQueries({ queryKey: userKey })
+      queryClient.setQueryData(userKey, user)
+      void refreshCsrf().catch(() => undefined)
+    },
+  })
+}
