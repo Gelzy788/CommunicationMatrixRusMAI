@@ -17,9 +17,13 @@ public class AuthService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    public static String normalizeEmail(String email) {
+        return email.trim().toLowerCase();
+    }
+
     @Transactional
-    public void register(RegisterRequest userData) {
-        String email = userData.email().trim().toLowerCase();
+    public UserResponse register(RegisterRequest userData) {
+        String email = normalizeEmail(userData.email());
 
         if (userRepository.existsByEmail(email)) {
             throw new ApiException(ErrorCode.EMAIL_TAKEN);
@@ -30,6 +34,13 @@ public class AuthService {
                 passwordEncoder.encode(userData.password()),
                 userData.consentAccepted());
 
-        userRepository.save(user);
+        return UserResponse.from(userRepository.save(user));
+    }
+
+    @Transactional(readOnly = true)
+    public UserResponse getByEmail(String email) {
+        return userRepository.findByEmail(email)
+                .map(UserResponse::from)
+                .orElseThrow(() -> new ApiException(ErrorCode.UNAUTHORIZED));
     }
 }
