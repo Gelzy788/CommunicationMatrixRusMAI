@@ -3,7 +3,7 @@ server:
     session:
       cookie:
         http-only: true
-        secure: false
+        secure: true
         same-site: lax
       tracking-modes: cookie
   port: 8080
@@ -35,6 +35,10 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
   flyway:
     baseline-on-migrate: false
     clean-disabled: true
@@ -48,4 +52,4 @@ questionnaire:
   questions_file: "classpath:QuestionsData.json"
 
 attempts:
-  commentLimit: 1000
+  commentLimit: 511

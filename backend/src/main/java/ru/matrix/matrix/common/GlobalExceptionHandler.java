@@ -1,6 +1,8 @@
 package ru.matrix.matrix.common;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
@@ -24,6 +26,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({
             MethodArgumentNotValidException.class,        // не прошла проверка @Valid
             HttpMessageNotReadableException.class,        // тело не JSON или JSON сломан
+            HttpMediaTypeNotSupportedException.class,
             MissingServletRequestParameterException.class // нет обязательного параметра
     })
     public ResponseEntity<ErrorResponse> handleValidation(Exception ex) {
@@ -42,8 +45,8 @@ public class GlobalExceptionHandler {
     }
 
     // --- 4. Нет такого адреса → NOT_FOUND ---
-    @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<ErrorResponse> handleNoResource(NoResourceFoundException ex) {
+    @ExceptionHandler({NoResourceFoundException.class, HttpRequestMethodNotSupportedException.class})
+    public ResponseEntity<ErrorResponse> handleNoResource(Exception ex) {
         return error(ErrorCode.NOT_FOUND);
     }
 

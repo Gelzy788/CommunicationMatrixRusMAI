@@ -1,5 +1,6 @@
 package ru.matrix.matrix.auth;
 
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,7 +35,11 @@ public class AuthService {
                 passwordEncoder.encode(userData.password()),
                 userData.consentAccepted());
 
-        return UserResponse.from(userRepository.save(user));
+        try {
+            return UserResponse.from(userRepository.saveAndFlush(user));
+        } catch (DataIntegrityViolationException e) {
+            throw new ApiException(ErrorCode.EMAIL_TAKEN);
+        }
     }
 
     @Transactional(readOnly = true)

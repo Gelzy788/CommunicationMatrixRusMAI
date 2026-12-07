@@ -42,8 +42,9 @@ public class AuthController {
     }
 
     @GetMapping("/csrf")
-    public CsrfToken getCsrf(CsrfToken token) {
-        return token;
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void getCsrf(CsrfToken token) {
+        token.getToken();
     }
 
     @PostMapping("/register")
