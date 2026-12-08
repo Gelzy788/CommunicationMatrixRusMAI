@@ -9,9 +9,14 @@ import type { useChildren } from './hooks'
 type Props = {
   childrenQuery: ReturnType<typeof useChildren>
   className?: string
+  label?: string
 }
 
-export function StartTestButton({ childrenQuery, className }: Props) {
+export function StartTestButton({
+  childrenQuery,
+  className,
+  label = 'Начать тестирование',
+}: Props) {
   const [open, setOpen] = useState(false)
   const navigate = useNavigate()
 
@@ -23,7 +28,7 @@ export function StartTestButton({ childrenQuery, className }: Props) {
 
   return (
     <ChildPickerDialog
-      trigger={<Button className={className}>Начать тестирование</Button>}
+      trigger={<Button className={className}>{label}</Button>}
       open={open}
       onOpenChange={setOpen}
       childrenQuery={childrenQuery}
