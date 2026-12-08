@@ -33,6 +33,13 @@ export function logoutDemoUser() {
   sessionStorage.setItem(logoutKey, 'true')
 }
 
+export function deleteDemoUser() {
+  if (!getDemoUser()) throw new ApiError('UNAUTHORIZED', 'Войдите в аккаунт.', 401)
+  logoutDemoUser()
+  sessionStorage.removeItem(userKey)
+  sessionStorage.removeItem(childrenKey)
+}
+
 export function getDemoChildren(): Child[] {
   if (!getDemoUser()) throw new ApiError('UNAUTHORIZED', 'Войдите в аккаунт.', 401)
   const saved = sessionStorage.getItem(childrenKey)

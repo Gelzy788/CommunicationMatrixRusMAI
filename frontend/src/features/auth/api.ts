@@ -1,6 +1,6 @@
 import type { RegisterInput, User } from '@/features/auth/types'
 import { apiRequest, sendMutation } from '@/lib/api/client'
-import { demoProfileEnabled, getDemoUser, logoutDemoUser } from '@/lib/demoProfile'
+import { deleteDemoUser, demoProfileEnabled, getDemoUser, logoutDemoUser } from '@/lib/demoProfile'
 import { ApiError } from '@/lib/api/errors'
 
 export type LoginInputs = {
@@ -29,4 +29,9 @@ export async function getMe(signal: AbortSignal) {
 export async function logout() {
   if (demoProfileEnabled) return logoutDemoUser()
   await sendMutation('/api/auth/logout')
+}
+
+export async function deleteAccount(password: string) {
+  if (demoProfileEnabled) return deleteDemoUser()
+  await sendMutation('/api/auth/me', { password }, 'DELETE')
 }
