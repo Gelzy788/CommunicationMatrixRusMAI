@@ -46,7 +46,7 @@ export function DeleteAccountPage() {
   }
 
   return (
-    <section className="page-container pt-6 pb-12 lg:pt-18 lg:pb-20">
+    <section className="page-container pt-(--section-gap) pb-12 lg:pb-20">
       <Link
         to="/profile"
         className="inline-flex min-h-11 items-center gap-1.5 text-label link lg:ml-12"
