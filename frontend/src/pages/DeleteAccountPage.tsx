@@ -14,7 +14,7 @@ export function DeleteAccountPage() {
   const deletion = useDeleteAccount()
   const [password, setPassword] = useState('')
   const failure = deletion.error instanceof ApiError ? deletion.error : null
-  const wrongPassword = failure?.code === 'INVALID_CREDENTIALS'
+  const wrongPassword = failure?.code === 'INVALID_PASSWORD'
 
   if (account.isPending) {
     return (
