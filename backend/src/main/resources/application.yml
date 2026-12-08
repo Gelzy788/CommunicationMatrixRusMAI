@@ -25,6 +25,9 @@ spring:
           auth: true
           ssl:
             enable: true
+          connectiontimeout: 10000
+          timeout: 10000
+          writetimeout: 20000
 
   datasource:
     url: jdbc:postgresql://${POSTGRES_IP}:${POSTGRES_PORT}/${POSTGRES_DB}
@@ -52,4 +55,9 @@ questionnaire:
   questions_file: "classpath:QuestionsData.json"
 
 attempts:
+  commentLimit: 1000
+
+logocenter:
+  email: ${LOGOCENTER_EMAIL}
+  from: ${SMTP_FROM:${SMTP_USER}}
   commentLimit: 511
