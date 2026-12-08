@@ -1,6 +1,7 @@
 package ru.matrix.matrix.attempts;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import ru.matrix.matrix.questionnaire.TestType;
@@ -25,4 +26,14 @@ public interface AttemptRepository extends JpaRepository<AttemptEntity, Long> {
             """)
     Optional<AttemptEntity> findByIdAndParentId(@Param("attemptId") Long attemptId,
                                                 @Param("parentId") Long parentId);
+
+    @Modifying
+    @Query("""
+            DELETE FROM AttemptEntity attempt
+            WHERE attempt.childId IN (
+                SELECT child.childId FROM ChildEntity child
+                WHERE child.parentId = :parentId
+            )
+            """)
+    int deleteAllByParentId(@Param("parentId") Long parentId);
 }
