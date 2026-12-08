@@ -15,7 +15,7 @@ public interface AttemptRepository extends JpaRepository<AttemptEntity, Long> {
 
     Optional<AttemptEntity> findFirstByChildIdAndTestTypeOrderByCompletedAtAsc(Long childId, TestType testType);
 
-    List<AttemptEntity> findByChildIdAndTestTypeOrderByCompletedAtDesc(Long childId, TestType testType);
+    List<AttemptEntity> findTop5ByChildIdAndTestTypeOrderByCompletedAtDesc(Long childId, TestType testType);
 
     // An attempt is found only if its child belongs to this parent
     @Query("""

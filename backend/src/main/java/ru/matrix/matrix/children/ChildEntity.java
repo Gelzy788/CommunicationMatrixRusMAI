@@ -3,6 +3,7 @@ package ru.matrix.matrix.children;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 
 @Entity
 @Table(name = "users_children")
@@ -16,19 +17,23 @@ public class ChildEntity {
     @Column(name = "parent_id")
     private Long parentId;
 
-    @Column(name = "child_name", length = 100)
+    @Column(name = "child_name", length = 255)
     private String childName;
 
     @Column(name = "birth_date")
     private LocalDate birthDate;
 
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private OffsetDateTime createdAt;
+
     public ChildEntity() {
     }
 
-    public ChildEntity(Long parentId, String childName, LocalDate birthDate) {
+    public ChildEntity(Long parentId, String childName, LocalDate birthDate, OffsetDateTime createdAt) {
         this.parentId = parentId;
         this.childName = childName;
         this.birthDate = birthDate;
+        this.createdAt = createdAt;
     }
 
     public Long getChildId() {
@@ -53,6 +58,10 @@ public class ChildEntity {
 
     public void setBirthDate(LocalDate birthDate) {
         this.birthDate = birthDate;
+    }
+
+    public OffsetDateTime getCreatedAt() {
+        return createdAt;
     }
 
     @Override

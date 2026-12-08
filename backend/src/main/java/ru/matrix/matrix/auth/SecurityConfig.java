@@ -64,11 +64,11 @@ public class SecurityConfig {
                         .maxSessionsPreventsLogin(false)
                         .sessionRegistry(sessionRegistry)
                         .expiredSessionStrategy(event ->
-                                event.getResponse().setStatus(HttpServletResponse.SC_UNAUTHORIZED))
+                                writeError(event.getResponse(), objectMapper, ErrorCode.UNAUTHORIZED))
                 )
                 .logout(logout -> logout
                         .logoutUrl("/api/auth/logout")
-                        .logoutSuccessHandler((req, res, auth) -> res.setStatus(HttpServletResponse.SC_OK))
+                        .logoutSuccessHandler((req, res, auth) -> res.setStatus(HttpServletResponse.SC_NO_CONTENT))
                         .deleteCookies("SESSION")   // если Spring Session JDBC; без него — "JSESSIONID"
                 );
         return http.build();

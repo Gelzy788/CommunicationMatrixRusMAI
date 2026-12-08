@@ -11,10 +11,10 @@ public class UserEntity {
     @Column(name = "parent_id")
     private Long parentId;
 
-    @Column(name = "user_fullname", nullable = false, length = 100)
+    @Column(name = "user_fullname", nullable = false, length = 255)
     private String userFullname;
 
-    @Column(name = "email", nullable = false, unique = true, length = 100)
+    @Column(name = "email", nullable = false, unique = true, length = 254)
     private String email;
 
     @Column(name = "hash_password", nullable = false, columnDefinition = "TEXT")

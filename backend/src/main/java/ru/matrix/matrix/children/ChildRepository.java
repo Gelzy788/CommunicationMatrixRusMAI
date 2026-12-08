@@ -10,7 +10,7 @@ import java.util.Optional;
 
 public interface ChildRepository extends JpaRepository<ChildEntity, Long> {
 
-    List<ChildEntity> findByParentIdOrderByChildIdAsc(Long parentId);
+    List<ChildEntity> findByParentIdOrderByCreatedAtAscChildIdAsc(Long parentId);
 
     Optional<ChildEntity> findByChildIdAndParentId(Long childId, Long parentId);
 
