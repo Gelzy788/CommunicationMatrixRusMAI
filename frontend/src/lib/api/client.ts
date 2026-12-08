@@ -73,12 +73,20 @@ export async function apiRequest<T>(path: ApiPath, options: Options = {}): Promi
     return readJson<T>(response)
   }
 
-  const body = JSON.stringify(options.body)
+  return readJson<T>(await sendMutation(path, options.body))
+}
+
+export async function sendMutation(
+  path: ApiPath,
+  payload?: object,
+  method: 'POST' | 'PUT' | 'DELETE' = 'POST',
+) {
+  const body = JSON.stringify(payload)
   const headerName = import.meta.env.VITE_CSRF_HEADER || 'X-XSRF-TOKEN'
 
   const post = (token: string) =>
     send(path, {
-      method: options.method,
+      method,
       headers: { 'Content-Type': 'application/json', [headerName]: token },
       body,
     })
@@ -93,5 +101,5 @@ export async function apiRequest<T>(path: ApiPath, options: Options = {}): Promi
     response = await post(await refreshCsrf())
   }
 
-  return readJson<T>(response)
+  return response
 }
