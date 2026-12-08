@@ -8,6 +8,7 @@ public enum ErrorCode {
     UNAUTHORIZED(HttpStatus.UNAUTHORIZED, "Требуется вход в систему"),
     INVALID_CREDENTIALS(HttpStatus.UNAUTHORIZED, "Неверный email или пароль"),
     CSRF_INVALID(HttpStatus.FORBIDDEN, "Сессия устарела. Обновите страницу и повторите действие"),
+    INVALID_PASSWORD(HttpStatus.FORBIDDEN, "Неверный пароль"),
     NOT_FOUND(HttpStatus.NOT_FOUND, "Объект не найден"),
     EMAIL_TAKEN(HttpStatus.CONFLICT, "Пользователь с таким email уже зарегистрирован"),
     ALREADY_SENT(HttpStatus.CONFLICT, "Это прохождение уже отправлено в логоцентр"),
