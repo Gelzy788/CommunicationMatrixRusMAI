@@ -27,7 +27,10 @@ public class MatrixReportService {
     }
 
     public byte[] buildPdf(Long attemptId, Long parentId) {
-        AttemptResult result = attemptsService.getMatrixResult(attemptId, parentId);
+        return buildPdf(attemptsService.getMatrixResult(attemptId, parentId));
+    }
+
+    public byte[] buildPdf(AttemptResult result) {
         CommunicationMatrixResult scored = scoringService.score(result);
 
         // Уровней, до которых опрос не дошёл, здесь нет: шаблон покажет их ячейки белыми

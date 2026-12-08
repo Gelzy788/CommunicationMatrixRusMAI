@@ -73,11 +73,26 @@ public class AttemptsService {
     // Результат прохождения матрицы для отчётов (PDF, письмо в логоцентр).
     // Чужое прохождение или прохождение другой методики выглядит как отсутствующее: 404
     public AttemptResult getMatrixResult(Long attemptId, Long parentId) {
+        return toMatrixResult(getMatrixAttempt(attemptId, parentId));
+    }
+
+    public AttemptEntity getMatrixAttempt(Long attemptId, Long parentId) {
         AttemptEntity attempt = findAttempt(attemptId, parentId);
         if (attempt.getTestType() != TestType.COMMUNICATION_MATRIX) {
             throw new ApiException(ErrorCode.NOT_FOUND);
         }
+        return attempt;
+    }
+
+    public AttemptResult toMatrixResult(AttemptEntity attempt) {
         return attemptJsonMapper.fromJson(attempt.getTestResult());
+    }
+
+    @Transactional
+    public AttemptSummaryResponse markSentToCenter(Long attemptId, Long parentId) {
+        AttemptEntity attempt = findAttempt(attemptId, parentId);
+        attempt.markSentToCenter(OffsetDateTime.now(clock));
+        return AttemptSummaryResponse.from(attemptRepository.save(attempt));
     }
 
     // Someone else's attempt looks the same as a missing one: 404
