@@ -21,6 +21,11 @@ export function useCreateChild() {
 
   return useMutation({
     mutationFn: createChild,
+    onError: (error) => {
+      if (error instanceof ApiError && error.code === 'INVALID_RESPONSE') {
+        void queryClient.invalidateQueries({ queryKey: childrenKey })
+      }
+    },
     onSuccess: async (created) => {
       await queryClient.cancelQueries({ queryKey: childrenKey })
       queryClient.setQueryData<Child[]>(childrenKey, (children) => [

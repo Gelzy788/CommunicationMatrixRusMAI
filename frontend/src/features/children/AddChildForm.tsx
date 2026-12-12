@@ -39,7 +39,23 @@ export function AddChildForm({ onCancel, onCreated }: Props) {
 
   const needsLogin = mutation.error instanceof ApiError && mutation.error.code === 'UNAUTHORIZED'
 
+  const missingConfirmation =
+    mutation.error instanceof ApiError && mutation.error.code === 'INVALID_RESPONSE'
+
+  let errorMessage = mutation.error?.message
+
+  if (needsLogin) {
+    errorMessage = 'Сессия закончилась. Войдите в аккаунт ещё раз.'
+  }
+
+  if (missingConfirmation) {
+    errorMessage =
+      'Сервер не подтвердил добавление. Проверьте список детей перед повторной отправкой.'
+  }
+
   const submit = handleSubmit((values) => {
+    if (missingConfirmation || mutation.isPending) return
+
     mutation.mutate(values, {
       onSuccess: (child) => {
         reset()
@@ -98,21 +114,21 @@ export function AddChildForm({ onCancel, onCreated }: Props) {
         )}
       </div>
 
-      <Button type="submit" disabled={mutation.isPending}>
+      <Button type="submit" disabled={mutation.isPending || missingConfirmation}>
         {mutation.isPending ? 'Сохраняем…' : 'Добавить ребёнка'}
       </Button>
 
       {onCancel && (
         <Button type="button" variant="outline" disabled={mutation.isPending} onClick={onCancel}>
-          Отмена
+          {missingConfirmation ? 'Вернуться к списку' : 'Отмена'}
         </Button>
       )}
 
       {!onCreated && mutation.isSuccess && <p role="status">Ребёнок добавлен.</p>}
 
-      {mutation.isError && (
+      {errorMessage && (
         <p role="alert" className="text-small text-destructive">
-          {needsLogin ? 'Сессия закончилась. Войдите в аккаунт ещё раз.' : mutation.error.message}
+          {errorMessage}
         </p>
       )}
 

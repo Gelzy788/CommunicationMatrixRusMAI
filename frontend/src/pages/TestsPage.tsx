@@ -7,9 +7,8 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { useChildren } from '@/features/children/hooks'
 import { StartTestButton } from '@/features/children/StartTestButton'
 import { formatAge } from '@/features/children/age'
-
-const exampleResult = { id: 41, childName: 'Миша', completedAt: '2024-10-12T12:00:00Z' }
-const resultDate = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long', timeZone: 'UTC' })
+import { demoResult, demoResultDateLabel } from '@/features/attempts/demoResult'
+import { useMe } from '@/features/auth/hooks'
 
 type TestCardProps = {
   category: string
@@ -37,11 +36,13 @@ function TestCard({ category, title, description, className, children }: TestCar
 export function TestsPage() {
   const childrenQuery = useChildren()
   const childList = childrenQuery.isSuccess ? childrenQuery.data : []
+  const { data: user } = useMe()
+  const userName = user?.fullName?.trim()
 
   return (
     <section className="page-container flex flex-col gap-4 py-(--section-gap) lg:gap-6 lg:pt-16">
       <div className="space-y-3">
-        <h1 className="text-h1">Здравствуйте, Анна</h1>
+        <h1 className="text-h1">{userName ? `Здравствуйте, ${userName}` : 'Здравствуйте'}</h1>
         <p className="text-body text-muted-foreground">
           Выберите тестирование и замечайте новые достижения ребёнка.
         </p>
@@ -120,19 +121,10 @@ export function TestsPage() {
             <div className="space-y-2">
               <h3 className="text-h4 lg:text-label">Матрица коммуникаций</h3>
               <p className="text-small text-muted-foreground">
-                Пример · {exampleResult.childName} ·{' '}
-                {resultDate.format(new Date(exampleResult.completedAt))}
+                Пример · {demoResult.childName} · {demoResultDateLabel}
               </p>
             </div>
-            <Link
-              to={`/results/matrix/${exampleResult.id}`}
-              className={buttonVariants({
-                variant: 'outline',
-                className: 'lg:border-transparent',
-              })}
-            >
-              Открыть
-            </Link>
+            <Link to={`/results/matrix/${demoResult.id}`}>Открыть</Link>
           </CardContent>
         </Card>
       </section>
