@@ -6,17 +6,8 @@ import { ApiError } from '@/lib/api/errors'
 
 export const matrixTestType = 'COMMUNICATION_MATRIX'
 
-const item = z.object({
-  id: z.string().min(1),
-  text: z.string().min(1),
-})
-
-const videoSchema = z
-  .object({
-    provider: z.string(),
-    videoId: z.string(),
-  })
-  .nullish()
+const item = z.object({ id: z.string().min(1), text: z.string().min(1) })
+const videoSchema = z.object({ provider: z.string(), videoId: z.string() }).nullish()
 
 const questionnaireSchema = z.object({
   testType: z.literal(matrixTestType).optional(),
@@ -29,7 +20,6 @@ const questionnaireSchema = z.object({
         name: z.string().min(1),
         entryQuestion: item.extend({
           description: z.string(),
-          video: videoSchema,
         }),
         cells: z
           .array(
@@ -53,7 +43,6 @@ function questionVideo(
   title: string,
 ): QuestionVideoData | undefined {
   if (video?.provider !== 'rutube') return undefined
-
   return {
     title,
     rutubeId: /^[a-f0-9]{32}$/i.test(video.videoId) ? video.videoId : undefined,
@@ -65,7 +54,6 @@ export async function getMatrixQuestionnaire(signal?: AbortSignal) {
     signal,
     cache: 'no-cache',
   })
-
   const parsed = questionnaireSchema.safeParse(data)
   if (!parsed.success) throw invalidQuestionnaire()
 
@@ -75,17 +63,10 @@ export async function getMatrixQuestionnaire(signal?: AbortSignal) {
     level.entryQuestion.id,
     ...level.cells.flatMap((cell) => [cell.id, ...cell.questions.map(({ id }) => id)]),
   ])
-
-  if (!version || new Set(ids).size !== ids.length) {
-    throw invalidQuestionnaire()
-  }
+  if (!version || new Set(ids).size !== ids.length) throw invalidQuestionnaire()
 
   const levels = parsed.data.levels.map<MatrixLevel>((level) => ({
     ...level,
-    entryQuestion: {
-      ...level.entryQuestion,
-      video: questionVideo(level.entryQuestion.video, 'Видеопример'),
-    },
     cells: level.cells.map((cell) => ({
       ...cell,
       video: questionVideo(cell.video, `Видеопример ${cell.id.slice(level.id.length + 1)}`),

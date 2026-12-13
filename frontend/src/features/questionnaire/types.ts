@@ -32,7 +32,6 @@ export type MatrixLevel = {
   name: string
   entryQuestion: BehaviourQuestion & {
     description: string
-    video?: QuestionVideoData
   }
   cells: readonly MatrixCell[]
 }

@@ -70,7 +70,7 @@ export function MatrixQuestionnaire({ childName, childAge, levels, onFinish }: P
   const { entryQuestion } = step.level
   const code = cell?.id.slice(step.level.id.length + 1)
   const title = cell ? `${code}: ${cell.name}` : 'Входной вопрос'
-  const video = cell ? cell.video : entryQuestion.video
+  const video = cell ? (cell.video ?? { title: `Видеопример ${code}` }) : undefined
   const showVideo = Boolean(video && !videoHidden)
   const selected = cell ? draft.cells.get(cell.id) : draft.entries.get(entryQuestion.id)
   const details = cell && selected === 'yes' ? cell : undefined
@@ -79,7 +79,6 @@ export function MatrixQuestionnaire({ childName, childAge, levels, onFinish }: P
   const canContinue =
     selected !== undefined &&
     (!details || details.questions.every(({ id }) => draft.behaviours.has(id)))
-
   const progress =
     step.kind === 'cell'
       ? Math.round((step.cellNumber / step.level.cells.length) * 100)
@@ -87,7 +86,6 @@ export function MatrixQuestionnaire({ childName, childAge, levels, onFinish }: P
 
   function setAnswer(value: unknown) {
     if (value !== 'yes' && value !== 'no' && value !== 'surpassed') return
-
     if (cell) {
       if (value !== 'surpassed') {
         setDraft((previous) => ({
@@ -161,6 +159,7 @@ export function MatrixQuestionnaire({ childName, childAge, levels, onFinish }: P
             showVideo ? 'lg:col-start-2' : 'lg:col-start-1',
           )}
         />
+
         <div
           className={cn(
             'grid min-w-0 gap-2 lg:row-start-1 lg:px-8 lg:pt-8',
@@ -183,7 +182,7 @@ export function MatrixQuestionnaire({ childName, childAge, levels, onFinish }: P
             className={cn(
               'grid min-w-0 gap-3',
               showVideo
-                ? 'lg:col-start-1 lg:row-span-3 lg:row-start-1'
+                ? 'lg:col-start-1 lg:row-span-3 lg:row-start-1 lg:rounded-xl lg:border lg:p-8'
                 : 'order-last lg:col-start-1 lg:px-8',
             )}
           >
@@ -197,7 +196,7 @@ export function MatrixQuestionnaire({ childName, childAge, levels, onFinish }: P
               className="min-h-11 w-fit text-left text-label link"
               onClick={() => setVideoHidden(showVideo)}
             >
-              {showVideo ? 'Показать вопрос без видео' : 'Посмотреть видео с примером'}
+              {showVideo ? 'Открыть вопрос без видео' : 'Посмотреть видео с примером'}
             </button>
           </div>
         )}
@@ -256,7 +255,6 @@ export function MatrixQuestionnaire({ childName, childAge, levels, onFinish }: P
           >
             Выйти из теста
           </Link>
-
           <div className="grid grid-cols-2 gap-3 lg:flex lg:justify-between">
             <Button
               type="button"
