@@ -55,4 +55,8 @@ public class AttemptEntity {
     public OffsetDateTime getCompletedAt() { return completedAt; }
 
     public OffsetDateTime getSentToCenterAt() { return sentToCenterAt; }
+
+    public void markSentToCenter(OffsetDateTime sentToCenterAt) {
+        this.sentToCenterAt = sentToCenterAt;
+    }
 }

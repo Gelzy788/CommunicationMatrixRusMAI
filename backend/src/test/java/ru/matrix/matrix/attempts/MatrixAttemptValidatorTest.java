@@ -199,7 +199,7 @@ class MatrixAttemptValidatorTest {
 
     private static QuestionCommunicationMatrix questionnaire() {
         QuestionCommunicationMatrix matrix = new QuestionCommunicationMatrix();
-        matrix.setVersion("1.0");
+        matrix.setQuestionnaireVersion("1.0");
         matrix.setLevels(List.of(
                 level("L1", cell("C1", "Q1", "Q2"), cell("C2", "Q3")),
                 level("L2", cell("C3", "Q4"))

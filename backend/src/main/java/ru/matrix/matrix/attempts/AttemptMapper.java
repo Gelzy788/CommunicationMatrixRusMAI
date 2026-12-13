@@ -10,7 +10,6 @@ import ru.matrix.matrix.common.ApiException;
 import ru.matrix.matrix.common.ErrorCode;
 import ru.matrix.matrix.questionnaire.AnswerStage;
 import ru.matrix.matrix.questionnaire.SkillAnswer;
-import ru.matrix.matrix.questionnaire.definition.QuestionCommunicationMatrix;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,21 +21,11 @@ public class AttemptMapper {
     private static final String ENTRY_SUFFIX = "_ENTRY";
     private static final String COMMENT_KEY = "comment";
 
-    private final QuestionCommunicationMatrix questionnaire;
-
-    public AttemptMapper(QuestionCommunicationMatrix questionnaire) {
-        this.questionnaire = questionnaire;
-    }
-
     public AttemptResult toResult(AttemptRequest request) {
-        String version = request.questionnaireVersion() != null
-                ? request.questionnaireVersion()
-                : questionnaire.getVersion();
-
         List<AnswerLevel> levels = request.levels().stream()
                 .map(this::toLevel)
                 .toList();
-        return new AttemptResult(version, levels);
+        return new AttemptResult(request.questionnaireVersion(), levels);
     }
 
     private AnswerLevel toLevel(LevelRequest level) {

@@ -5,29 +5,34 @@ import org.springframework.transaction.annotation.Transactional;
 import ru.matrix.matrix.common.ApiException;
 import ru.matrix.matrix.common.ErrorCode;
 
+import java.time.Clock;
+import java.time.OffsetDateTime;
 import java.util.List;
 
 @Service
 public class ChildrenService {
     private final ChildRepository childRepository;
+    private final Clock clock;
 
-    public ChildrenService(ChildRepository childRepository) {
+    public ChildrenService(ChildRepository childRepository, Clock clock) {
         this.childRepository = childRepository;
+        this.clock = clock;
     }
 
     public List<ChildResponse> getChildrenList(Long parentId) {
-        return childRepository.findByParentIdOrderByChildIdAsc(parentId)
+        return childRepository.findByParentIdOrderByCreatedAtAscChildIdAsc(parentId)
                 .stream()
                 .map(ChildResponse::toChildResponse)
                 .toList();
     }
 
     @Transactional
-    public void addChild(Long userId, ChildRequest request) {
+    public ChildResponse addChild(Long userId, ChildRequest request) {
         ChildEntity newChild = new ChildEntity(userId,
                 request.name().trim(),
-                request.birthDate());
-        childRepository.save(newChild);
+                request.birthDate(),
+                OffsetDateTime.now(clock));
+        return ChildResponse.toChildResponse(childRepository.save(newChild));
     }
 
     public ChildResponse getChild(Long parentId, Long childId) {
@@ -35,10 +40,11 @@ public class ChildrenService {
     }
 
     @Transactional
-    public void updateChild(Long parentId, Long childId, ChildRequest request) {
+    public ChildResponse updateChild(Long parentId, Long childId, ChildRequest request) {
         ChildEntity child = findChildById(parentId, childId);
-        child.setChildName(request.name());
+        child.setChildName(request.name().trim());
         child.setBirthDate(request.birthDate());
+        return ChildResponse.toChildResponse(child);
     }
 
     @Transactional

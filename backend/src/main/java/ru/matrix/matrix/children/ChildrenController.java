@@ -24,9 +24,9 @@ public class ChildrenController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public void addChild(@AuthenticationPrincipal AuthUser user,
-                         @Valid @RequestBody ChildRequest request) {
-        childrenService.addChild(user.getId(), request);
+    public ChildResponse addChild(@AuthenticationPrincipal AuthUser user,
+                                  @Valid @RequestBody ChildRequest request) {
+        return childrenService.addChild(user.getId(), request);
     }
 
     @GetMapping("/{childId}")
@@ -36,13 +36,14 @@ public class ChildrenController {
     }
 
     @PutMapping("/{childId}")
-    public void updateChild(@AuthenticationPrincipal AuthUser user,
-                            @PathVariable Long childId,
-                            @Valid @RequestBody ChildRequest request) {
-        childrenService.updateChild(user.getId(), childId, request);
+    public ChildResponse updateChild(@AuthenticationPrincipal AuthUser user,
+                                     @PathVariable Long childId,
+                                     @Valid @RequestBody ChildRequest request) {
+        return childrenService.updateChild(user.getId(), childId, request);
     }
 
     @DeleteMapping("/{childId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteChild(@AuthenticationPrincipal AuthUser user,
                             @PathVariable Long childId) {
         childrenService.deleteChild(user.getId(), childId);

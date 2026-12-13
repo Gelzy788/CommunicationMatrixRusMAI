@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 public record AttemptRequest(
-        String questionnaireVersion,
+        @NotBlank String questionnaireVersion,
         @NotEmpty List<@Valid @NotNull LevelRequest> levels
 ) {
 

@@ -84,7 +84,7 @@ function ChildPickerContent({ childrenQuery, onContinue }: ContentProps) {
         <AddChildForm
           onCancel={() => setAddingChild(false)}
           onCreated={(child) => {
-            setSelectedId(String(child.id))
+            setSelectedId(child ? String(child.id) : '')
             setAddingChild(false)
           }}
         />

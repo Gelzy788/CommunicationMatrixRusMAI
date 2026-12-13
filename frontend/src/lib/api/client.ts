@@ -83,16 +83,21 @@ export async function apiResponse(path: ApiPath, options: Options = {}): Promise
     })
   }
 
-  const body = JSON.stringify(options.body)
+  return sendMutation(path, options.body, options.method)
+}
+
+export async function sendMutation(
+  path: ApiPath,
+  payload?: object,
+  method: 'POST' | 'PUT' | 'DELETE' = 'POST',
+) {
+  const body = JSON.stringify(payload)
   const headerName = import.meta.env.VITE_CSRF_HEADER || 'X-XSRF-TOKEN'
 
   const post = (token: string) =>
     send(path, {
-      method: options.method,
-      headers: {
-        'Content-Type': 'application/json',
-        [headerName]: token,
-      },
+      method,
+      headers: { 'Content-Type': 'application/json', [headerName]: token },
       body,
     })
 

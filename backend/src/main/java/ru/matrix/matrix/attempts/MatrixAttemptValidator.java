@@ -43,7 +43,7 @@ public class MatrixAttemptValidator {
         if (result == null) {
             throw invalid("attempt is null");
         }
-        if (!questionnaire.getVersion().equals(result.questionnaireVersion())) {
+        if (!questionnaire.getQuestionnaireVersion().equals(result.questionnaireVersion())) {
             throw invalid("unknown questionnaire version: " + result.questionnaireVersion());
         }
 

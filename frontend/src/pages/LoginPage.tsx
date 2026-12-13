@@ -1,7 +1,9 @@
-import { Link } from 'react-router'
+import { Link, Navigate } from 'react-router'
 
 import momWithChild from '@/assets/momWithChild.svg'
 import { LoginForm } from '@/features/auth/LoginForm'
+
+import { demoProfileEnabled, getDemoUser } from '@/lib/demoProfile'
 
 const benefits = [
   'Результаты доступны в любое время',
@@ -10,6 +12,8 @@ const benefits = [
 ]
 
 export function LoginPage() {
+  if (demoProfileEnabled && getDemoUser()) return <Navigate to="/profile" replace />
+
   return (
     <div className="page-container pt-8 pb-4 lg:py-16">
       <div className="mx-auto grid max-w-124 gap-4 lg:max-w-296 lg:grid-cols-[minmax(0,37.5rem)_minmax(0,31rem)] lg:items-center lg:justify-between lg:gap-8">

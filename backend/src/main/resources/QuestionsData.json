@@ -1,5 +1,6 @@
 {
-  "version": "1.0",
+  "testType": "COMMUNICATION_MATRIX",
+  "questionnaireVersion": "1.0",
   "levels": [
     {
       "id": "L1",
