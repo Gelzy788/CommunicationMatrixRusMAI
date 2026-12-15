@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router'
 
-import { useMe } from '@/features/auth/hooks'
 import arrowIcon from '@/assets/arrow.svg'
 import burgerIcon from '@/assets/burger.svg'
 import clipboardIcon from '@/assets/clipboard.svg'
@@ -13,6 +12,7 @@ import resultsIcon from '@/assets/results.svg'
 import userIcon from '@/assets/user.svg'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
+import { useLogout, useMe } from '@/features/auth/hooks'
 import { cn } from '@/lib/utils'
 
 export function Header() {
@@ -121,7 +121,7 @@ const guestMobileNav: MobileNavItem[] = [
 
 function MobileMenu({ isAuthenticated, userName }: MenuProps) {
   const items = isAuthenticated ? authMobileNav : guestMobileNav
-
+  const logout = useLogout()
   return (
     <Sheet>
       <SheetTrigger
@@ -194,7 +194,16 @@ function MobileMenu({ isAuthenticated, userName }: MenuProps) {
 
           <div className="flex flex-col gap-6">
             {isAuthenticated ? (
-              <SheetClose render={<Button variant="outline" className="w-full" />}>
+              <SheetClose
+                render={
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => logout.mutate()}
+                    disabled={logout.isPending}
+                  />
+                }
+              >
                 Выйти из аккаунта
               </SheetClose>
             ) : (
