@@ -25,6 +25,11 @@ export function useSaveChild(child?: Child) {
       await updateChild(child.id, input)
       return { ...child, ...input }
     },
+    onError: (error) => {
+      if (error instanceof ApiError && error.code === 'INVALID_RESPONSE') {
+        void queryClient.invalidateQueries({ queryKey: childrenKey })
+      }
+    },
     onSuccess: async (created) => {
       await queryClient.cancelQueries({ queryKey: childrenKey })
       if (created) {

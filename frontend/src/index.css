@@ -46,6 +46,10 @@
   --color-matrix-mastered: var(--matrix-mastered);
   --color-matrix-retired: var(--matrix-retired);
 
+  --color-assessment-emerging: #f9e3a1;
+  --color-assessment-mastered: #f5bf8f;
+  --color-assessment-surpassed: #d7dad8;
+
   /* Диаграммы (shadcn chart) */
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -109,7 +113,7 @@
   /* Статусы матрицы */
   --matrix-unused: #faf8f0;
   --matrix-emerging: #6a9382;
-  --matrix-mastered: #d8e1d5;
+  --matrix-mastered: #e5f2eb;
   --matrix-retired: #d8e1d5;
 
   /* Диаграммы: 1 — текущий результат, 2 — предыдущий */

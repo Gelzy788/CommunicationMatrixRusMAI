@@ -1,7 +1,7 @@
 import { ApiError } from './errors'
 
 type ApiPath = `/api/${string}`
-type Options = { signal?: AbortSignal } | { method: 'POST'; body: object }
+type Options = { signal?: AbortSignal; cache?: RequestCache } | { method: 'POST'; body: object }
 
 let pendingCsrf: Promise<string> | undefined
 
@@ -63,17 +63,27 @@ export function refreshCsrf() {
 }
 
 async function readJson<T>(response: Response): Promise<T> {
-  const data: unknown = await response.json()
-  return data as T
+  try {
+    const data: unknown = await response.json()
+    return data as T
+  } catch {
+    throw new ApiError(
+      'INVALID_RESPONSE',
+      'Сервер вернул ответ, который не удалось прочитать.',
+      response.status,
+    )
+  }
 }
 
-export async function apiRequest<T>(path: ApiPath, options: Options = {}): Promise<T> {
+export async function apiResponse(path: ApiPath, options: Options = {}): Promise<Response> {
   if (!('method' in options)) {
-    const response = await send(path, { signal: options.signal, cache: 'no-store' })
-    return readJson<T>(response)
+    return send(path, {
+      signal: options.signal,
+      cache: options.cache ?? 'no-store',
+    })
   }
 
-  return readJson<T>(await sendMutation(path, options.body))
+  return sendMutation(path, options.body, options.method)
 }
 
 export async function sendMutation(
@@ -93,13 +103,17 @@ export async function sendMutation(
 
   const token = readCsrfCookie() || (await refreshCsrf())
 
-  let response: Response
   try {
-    response = await post(token)
+    return await post(token)
   } catch (error) {
-    if (!(error instanceof ApiError) || error.code !== 'CSRF_INVALID') throw error
-    response = await post(await refreshCsrf())
-  }
+    if (!(error instanceof ApiError) || error.code !== 'CSRF_INVALID') {
+      throw error
+    }
 
-  return response
+    return post(await refreshCsrf())
+  }
+}
+
+export async function apiRequest<T>(path: ApiPath, options: Options = {}): Promise<T> {
+  return readJson<T>(await apiResponse(path, options))
 }
