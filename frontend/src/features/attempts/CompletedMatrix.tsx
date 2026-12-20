@@ -1,6 +1,7 @@
 import { ArrowDownIcon, ArrowLeftIcon, UserRoundIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { useQueryClient } from '@tanstack/react-query'
 
 import { Button, buttonVariants } from '@/components/ui/button'
 import { CommunicationMatrix } from '@/features/attempts/CommunicationMatrix'
@@ -18,6 +19,7 @@ type Props = {
 const dateFormat = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long' })
 
 export function CompletedMatrix({ childName, childAge, result, saving, saveError }: Props) {
+  const client = useQueryClient()
   const heading = useRef<HTMLHeadingElement>(null)
   const [finishedAt] = useState(() => new Date().toISOString())
 
@@ -64,6 +66,7 @@ export function CompletedMatrix({ childName, childAge, result, saving, saveError
           {result.id ? (
             <Link
               to={`/results/matrix/${result.id}/share`}
+              onClick={() => client.setQueryData(['completed-matrix', result.id], result)}
               className={buttonVariants({ className: 'lg:w-56' })}
             >
               Отправить на почту
