@@ -1,14 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ArrowDown, ArrowLeft, Check, Download } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { z } from 'zod'
 
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { CompletedMatrix } from '@/features/attempts/CompletedMatrix'
-import type { readMatrixResult } from '@/features/attempts/matrixResult'
 import { formatAge } from '@/features/children/age'
 import { useChildren } from '@/features/children/hooks'
 import { useMatrixHistory } from '@/features/matrix-results/hooks'
@@ -48,7 +46,6 @@ function Unavailable() {
 }
 
 function ShareForm({ id }: { id: number }) {
-  const [search] = useSearchParams()
   const client = useQueryClient()
 
   const children = useChildren()
@@ -121,21 +118,8 @@ function ShareForm({ id }: { id: number }) {
 
   const locked = sent || send.isPending
 
-  const cached = client.getQueryData<ReturnType<typeof readMatrixResult>>(['completed-matrix', id])
-
-  if (search.get('view') === 'result' && cached?.id === id) {
-    return (
-      <CompletedMatrix
-        result={cached}
-        childName={child.name}
-        childAge={formatAge(child.birthDate, date)}
-        saving={false}
-        saveError={null}
-      />
-    )
-  }
-
-  const back = cached ? '?view=result' : '/results/matrix'
+  const back = `/results/matrix/${id}`
+  const age = formatAge(child.birthDate, date)
 
   const card = (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl border p-4 lg:flex-nowrap lg:bg-secondary/50 lg:p-6">
@@ -159,12 +143,12 @@ function ShareForm({ id }: { id: number }) {
         </p>
 
         <p className="hidden text-small wrap-anywhere text-muted-foreground lg:block">
-          {child.name} · PDF-документ
+          {child.name} · {age} · PDF-документ
         </p>
       </div>
 
       <p className="w-full text-small wrap-anywhere text-muted-foreground lg:hidden">
-        {child.name} · {formatAge(child.birthDate, date)}
+        {child.name} · {age}
       </p>
     </div>
   )
@@ -175,9 +159,7 @@ function ShareForm({ id }: { id: number }) {
         to={back}
         className="inline-flex min-h-10 w-fit items-center gap-1 text-label link lg:px-11"
       >
-        <ArrowLeft className="size-4" aria-hidden />
-
-        {back === '/results/matrix' ? 'К результатам' : 'К результату'}
+        <ArrowLeft className="size-4" aria-hidden />К результату
       </Link>
 
       <h1 className="text-h1">Поделиться результатом</h1>
@@ -342,7 +324,7 @@ function ShareForm({ id }: { id: number }) {
           </p>
 
           <Link to={back} className={buttonVariants()}>
-            {back === '/results/matrix' ? 'К результатам' : 'Вернуться к результату'}
+            Вернуться к результату
           </Link>
         </DialogContent>
       </Dialog>
