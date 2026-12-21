@@ -8,6 +8,7 @@ import type { readMatrixResult } from '@/features/attempts/matrixResult'
 import { ApiError } from '@/lib/api/errors'
 
 type Props = {
+  backTo?: string
   childName: string
   childAge: string
   result: ReturnType<typeof readMatrixResult>
@@ -15,9 +16,18 @@ type Props = {
   saveError: Error | null
 }
 
-const dateFormat = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'long' })
+const dateFormat = new Intl.DateTimeFormat('ru-RU', {
+  dateStyle: 'long',
+})
 
-export function CompletedMatrix({ childName, childAge, result, saving, saveError }: Props) {
+export function CompletedMatrix({
+  backTo = '/tests',
+  childName,
+  childAge,
+  result,
+  saving,
+  saveError,
+}: Props) {
   const heading = useRef<HTMLHeadingElement>(null)
   const [finishedAt] = useState(() => new Date().toISOString())
 
@@ -32,7 +42,7 @@ export function CompletedMatrix({ childName, childAge, result, saving, saveError
   return (
     <section className="page-container grid min-w-0 grid-cols-1 gap-4 pt-5 pb-4 lg:gap-6 lg:pt-10 lg:pb-8">
       <Link
-        to="/tests"
+        to={backTo}
         className="inline-flex min-h-10 w-fit items-center gap-1 text-label link lg:hidden"
       >
         <ArrowLeftIcon aria-hidden="true" className="size-4" />
@@ -48,7 +58,9 @@ export function CompletedMatrix({ childName, childAge, result, saving, saveError
           <div className="flex flex-col gap-4 text-small lg:flex-row-reverse lg:justify-end lg:gap-1 lg:text-muted-foreground">
             <p className="flex items-center gap-2">
               <UserRoundIcon aria-hidden="true" className="size-4 text-primary lg:hidden" />
+
               <span className="hidden lg:inline">·</span>
+
               <span>
                 {childName} · {childAge}
               </span>
@@ -64,7 +76,9 @@ export function CompletedMatrix({ childName, childAge, result, saving, saveError
           {result.id ? (
             <Link
               to={`/results/matrix/${result.id}/share`}
-              className={buttonVariants({ className: 'lg:w-56' })}
+              className={buttonVariants({
+                className: 'lg:w-56',
+              })}
             >
               Отправить на почту
             </Link>
@@ -78,7 +92,10 @@ export function CompletedMatrix({ childName, childAge, result, saving, saveError
             <a
               href={pdfUrl}
               download
-              className={buttonVariants({ variant: 'outline', className: 'lg:w-46' })}
+              className={buttonVariants({
+                variant: 'outline',
+                className: 'lg:w-46',
+              })}
             >
               <ArrowDownIcon aria-hidden="true" className="hidden lg:inline" />
               Скачать PDF
@@ -119,6 +136,7 @@ export function CompletedMatrix({ childName, childAge, result, saving, saveError
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="grid gap-2 rounded-xl bg-secondary p-4 lg:gap-1 lg:bg-transparent lg:p-0">
             <h2 className="text-body font-medium">Возвращайтесь, чтобы отметить новые навыки</h2>
+
             <p className="text-small text-muted-foreground">
               Пройдите тест ещё раз, чтобы отметить изменения.
             </p>
@@ -126,7 +144,10 @@ export function CompletedMatrix({ childName, childAge, result, saving, saveError
 
           <Link
             to="/tests"
-            className={buttonVariants({ variant: 'outline', className: 'w-full lg:w-64' })}
+            className={buttonVariants({
+              variant: 'outline',
+              className: 'w-full lg:w-64',
+            })}
           >
             Пройти повторно
           </Link>
