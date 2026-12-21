@@ -67,6 +67,21 @@ const wideCells: Record<string, readonly [number, number]> = {
   B4: [8, 7],
 }
 
+export function getMatrixCellResult(
+  cell: MatrixCell,
+  answers: readonly BehaviourAnswer[],
+  outgrown: boolean,
+) {
+  const score = answers.reduce((total, answer) => total + points[answer], 0)
+  const cellState = outgrown
+    ? 'surpassed'
+    : statusForPoints(score, answers.length * points.mastered)
+  const code = cell.id.split('_').at(-1) ?? ''
+  const [columnStart, columnSpan] = wideCells[code] ?? [Number(code.slice(1)), 1]
+
+  return { id: cell.id, name: cell.name, columnStart, columnSpan, cellState }
+}
+
 const entryCodes = {
   yes: 'yes',
   no: 'noStop',
@@ -90,13 +105,6 @@ export function completeQuestionnaire(levels: readonly MatrixLevel[], draft: Que
       const comment =
         included && cell.allowComment ? (draft.comments.get(cell.id)?.trim() ?? '') : ''
 
-      const score = answers.reduce((total, { value }) => total + points[value], 0)
-      const cellState =
-        entry === 'surpassed' ? 'surpassed' : statusForPoints(score, cell.questions.length * 2)
-
-      const code = cell.id.split('_').at(-1) ?? ''
-      const [columnStart, columnSpan] = wideCells[code] ?? [Number(code.slice(1)), 1]
-
       return {
         response: [
           cell.id,
@@ -105,13 +113,11 @@ export function completeQuestionnaire(levels: readonly MatrixLevel[], draft: Que
             comment,
           },
         ] as const,
-        result: {
-          id: cell.id,
-          name: cell.name,
-          columnStart,
-          columnSpan,
-          cellState,
-        },
+        result: getMatrixCellResult(
+          cell,
+          answers.map(({ value }) => value),
+          entry === 'surpassed',
+        ),
       }
     })
 

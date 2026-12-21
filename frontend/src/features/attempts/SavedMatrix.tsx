@@ -3,12 +3,13 @@ import { Link } from 'react-router'
 import { z } from 'zod'
 
 import { CompletedMatrix } from '@/features/attempts/CompletedMatrix'
+import { readMatrixResult } from '@/features/attempts/matrixResult'
 import { formatAge } from '@/features/children/age'
 import { useChildren } from '@/features/children/hooks'
 import { useMatrixHistory } from '@/features/matrix-results/hooks'
 import { matrixTestType } from '@/features/questionnaire/api'
-import { completeQuestionnaire } from '@/features/questionnaire/assessment'
-import type { BehaviourAnswer, EntryAnswer, MatrixLevel } from '@/features/questionnaire/types'
+import { getMatrixCellResult } from '@/features/questionnaire/assessment'
+import type { MatrixLevel } from '@/features/questionnaire/types'
 import { useMatrixQuestionnaire } from '@/features/questionnaire/useMatrixQuestionnaire'
 import { apiRequest } from '@/lib/api/client'
 
@@ -38,12 +39,6 @@ const attemptSchema = z.object({
   }),
 })
 
-const codes = {
-  yes: 'yes',
-  noStop: 'no',
-  noOutgrown: 'surpassed',
-} as const
-
 function restore(
   attempt: z.infer<typeof attemptSchema>,
   questionnaire: {
@@ -60,50 +55,35 @@ function restore(
     return
   }
 
-  const entries = new Map<string, EntryAnswer>()
-  const cells = new Map<string, 'yes'>()
-  const behaviours = new Map<string, BehaviourAnswer>()
+  const levels = []
 
-  for (const row of questionnaire.levels) {
+  for (const [index, row] of questionnaire.levels.entries()) {
     const saved = result.levels.find((item) => item.id === row.id)
+    if (!saved || saved.cells.length !== row.cells.length) return
 
-    if (!saved || saved.cells.length !== row.cells.length) {
-      return
-    }
-
-    entries.set(row.entryQuestion.id, codes[saved.entry])
+    const cells = []
 
     for (const skill of row.cells) {
       const answers = saved.cells.find((item) => item.id === skill.id)?.questions
+      if (!answers || answers.length !== skill.questions.length) return
 
-      if (!answers || answers.length !== skill.questions.length) {
-        return
-      }
+      const ids = new Set(answers.map((item) => item.id))
+      if (skill.questions.some((item) => !ids.has(item.id))) return
 
-      cells.set(skill.id, 'yes')
-
-      for (const item of skill.questions) {
-        const answer = answers.find((value) => value.id === item.id)
-
-        if (!answer) return
-
-        behaviours.set(item.id, answer.answer)
-      }
+      cells.push(
+        getMatrixCellResult(
+          skill,
+          answers.map((item) => item.answer),
+          saved.entry === 'noOutgrown',
+        ),
+      )
     }
+
+    levels.push({ id: row.id, name: row.name, row: index + 1, cells })
   }
 
-  const { matrix } = completeQuestionnaire(questionnaire.levels, {
-    entries,
-    cells,
-    behaviours,
-    comments: new Map(),
-  })
-
-  return {
-    ...matrix,
-    id,
-    completedAt,
-  }
+  const matrix = readMatrixResult({ layout: { columns: 17 }, levels })
+  return { ...matrix, id, completedAt }
 }
 
 function Unavailable({ incompatible = false }: { incompatible?: boolean }) {
