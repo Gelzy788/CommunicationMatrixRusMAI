@@ -16,12 +16,14 @@ type SubmitMatrixAttempt = {
   localMatrix: ReturnType<typeof readMatrixResult>
 }
 
-const attemptListSchema = z.array(
-  z.object({
-    id: z.number().int().positive(),
-    completedAt: z.iso.datetime({ offset: true }),
-  }),
-)
+const attemptSummarySchema = z.object({
+  id: z.number().int().positive(),
+  completedAt: z.iso.datetime({ offset: true }),
+})
+const attemptListSchema = z.array(attemptSummarySchema)
+const savedAttemptSchema = attemptSummarySchema.extend({
+  result: z.object({ questionnaireVersion: z.string(), levels: z.array(z.unknown()) }),
+})
 
 export async function submitMatrixAttempt({
   childId,
@@ -46,7 +48,14 @@ export async function submitMatrixAttempt({
   let matrix = localMatrix
 
   try {
-    matrix = readMatrixResult(await response.json())
+    const data: unknown = await response.json()
+    const savedAttempt = savedAttemptSchema.safeParse(data)
+    if (savedAttempt.success) {
+      const { id, completedAt } = savedAttempt.data
+      return { ...localMatrix, id, completedAt }
+    }
+
+    matrix = readMatrixResult(data)
   } catch (error) {
     if (
       !(error instanceof SyntaxError) &&
