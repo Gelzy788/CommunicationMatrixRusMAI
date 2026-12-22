@@ -20,10 +20,10 @@ public class AttemptsController {
 
     @PostMapping("/children/{childId}/attempts")
     @ResponseStatus(HttpStatus.CREATED)
-    public void saveChildAttempt(@PathVariable Long childId, @RequestParam TestType testType,
-                                 @AuthenticationPrincipal AuthUser user,
-                                 @Valid @RequestBody AttemptRequest request) {
-        attemptsService.saveChildAttempt(childId, user.getId(), testType, request);
+    public AttemptResponse saveChildAttempt(@PathVariable Long childId, @RequestParam TestType testType,
+                                            @AuthenticationPrincipal AuthUser user,
+                                            @Valid @RequestBody AttemptRequest request) {
+        return attemptsService.saveChildAttempt(childId, user.getId(), testType, request);
     }
 
     @GetMapping("/children/{childId}/attempts")

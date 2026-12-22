@@ -8,9 +8,11 @@ import ru.matrix.matrix.children.ChildRepository;
 import ru.matrix.matrix.common.ApiException;
 import ru.matrix.matrix.common.ErrorCode;
 import ru.matrix.matrix.questionnaire.TestType;
+import ru.matrix.matrix.scoring.MatrixScoringService;
 
 import java.time.Clock;
 import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
@@ -22,6 +24,7 @@ public class AttemptsService {
     private final AttemptMapper attemptMapper;
     private final MatrixAttemptValidator matrixAttemptValidator;
     private final ChildRepository childRepository;
+    private final MatrixScoringService scoringService;
     private final Clock clock;
 
 
@@ -30,34 +33,34 @@ public class AttemptsService {
                            AttemptMapper attemptMapper,
                            MatrixAttemptValidator matrixAttemptValidator,
                            ChildRepository childRepository,
+                           MatrixScoringService scoringService,
                            Clock clock) {
         this.attemptRepository = attemptRepository;
         this.attemptJsonMapper = attemptJsonMapper;
         this.attemptMapper = attemptMapper;
         this.matrixAttemptValidator = matrixAttemptValidator;
         this.childRepository = childRepository;
+        this.scoringService = scoringService;
         this.clock = clock;
     }
 
     @Transactional
-    public void saveChildAttempt(Long childId, Long parentId,
-                                 TestType testType, AttemptRequest request) {
-        if (testType == TestType.COMMUNICATION_MATRIX) {
-            checkChildOwner(childId, parentId);
-            AttemptResult result = attemptMapper.toResult(request);
-            matrixAttemptValidator.validate(result);
+    public AttemptResponse saveChildAttempt(Long childId, Long parentId,
+                                             TestType testType, AttemptRequest request) {
+        checkChildOwner(childId, parentId);
+        AttemptResult result = attemptMapper.toResult(request);
+        matrixAttemptValidator.validate(result);
 
-            // The limit is per test type: delete the oldest attempt of this type
-            if (attemptRepository.countByChildIdAndTestType(childId, testType) >= ATTEMPTS_LIMIT) {
-                attemptRepository
-                        .findFirstByChildIdAndTestTypeOrderByCompletedAtAsc(childId, testType)
-                        .ifPresent(attemptRepository::delete);
-            }
-            AttemptEntity newAttempt = new AttemptEntity(childId, testType,
-                    attemptJsonMapper.toJson(result),
-                    OffsetDateTime.now(clock));
-            attemptRepository.save(newAttempt);
+        // The limit is per test type: delete the oldest attempt of this type
+        if (attemptRepository.countByChildIdAndTestType(childId, testType) >= ATTEMPTS_LIMIT) {
+            attemptRepository
+                    .findFirstByChildIdAndTestTypeOrderByCompletedAtAsc(childId, testType)
+                    .ifPresent(attemptRepository::delete);
         }
+        AttemptEntity newAttempt = new AttemptEntity(childId, testType,
+                attemptJsonMapper.toJson(result),
+                OffsetDateTime.now(clock).truncatedTo(ChronoUnit.MICROS));
+        return AttemptResponse.from(attemptRepository.save(newAttempt), scoringService.score(result));
     }
 
     // Newest first: the frontend takes the first one as the latest attempt
@@ -70,7 +73,8 @@ public class AttemptsService {
     }
 
     public AttemptResponse getAttempt(Long attemptId, Long parentId) {
-        return AttemptResponse.from(findAttempt(attemptId, parentId));
+        AttemptEntity attempt = findAttempt(attemptId, parentId);
+        return AttemptResponse.from(attempt, scoringService.score(toMatrixResult(attempt)));
     }
 
     @Transactional
@@ -99,7 +103,7 @@ public class AttemptsService {
     @Transactional
     public AttemptSummaryResponse markSentToCenter(Long attemptId, Long parentId) {
         AttemptEntity attempt = findAttempt(attemptId, parentId);
-        attempt.markSentToCenter(OffsetDateTime.now(clock));
+        attempt.markSentToCenter(OffsetDateTime.now(clock).truncatedTo(ChronoUnit.MICROS));
         return AttemptSummaryResponse.from(attemptRepository.save(attempt));
     }
 
