@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Коммуникативная матрица</title>
+  <link rel="stylesheet" href="matrix-pdf.css" />
+</head>
+
+<body>
+  <div class="pdf-sheet">
+    <table class="matrix" aria-label="Коммуникативная матрица">
+      <colgroup>
+        <col />
+        <col th:each="column : ${#numbers.sequence(1, columns)}" />
+      </colgroup>
+      <tbody>
+        <tr th:each="row : ${rows}">
+          <th scope="row">
+            <div>Уровень</div>
+            <div class="level-number" th:text="${row.number}"></div>
+            <div th:text="${row.label}"></div>
+          </th>
+          <th:block th:each="slot, iter : ${row.slots}">
+            <td th:if="${slot.id != null}" class="matrix-cell"
+                th:colspan="${slot.span}" th:attr="data-cell-id=${slot.id}"
+                th:classappend="${cssById[slot.id] ?: 'notused'}">
+              <div class="cell-code" th:text="${slot.code}"></div>
+              <div>
+                <th:block th:each="word : ${#strings.arraySplit(slot.label, ' ')}"><span class="word" th:text="${word}"></span> </th:block>
+              </div>
+            </td>
+            <td th:if="${slot.id == null}" class="gap-cell" th:colspan="${slot.span}">
+              <ul th:if="${row.number == 1 and iter.last}" class="legend" aria-label="Статусы навыков">
+                <li><span class="legend-swatch notused"></span>Не используется</li>
+                <li><span class="legend-swatch emerging"></span>На стадии становления</li>
+                <li><span class="legend-swatch mastered"></span>Усвоено</li>
+                <li><span class="legend-swatch surpassed"></span>Уже не используется</li>
+              </ul>
+            </td>
+          </th:block>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+
+</html>

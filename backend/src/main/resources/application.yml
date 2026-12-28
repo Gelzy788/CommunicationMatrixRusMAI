@@ -1,0 +1,63 @@
+server:
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        secure: true
+        same-site: lax
+      tracking-modes: cookie
+  port: 8080
+  # Доверять X-Forwarded-* от nginx: тогда request.isSecure() = true за NPM
+  forward-headers-strategy: native
+
+spring:
+  config:
+    import: optional:file:.env[.properties]
+
+  mail:
+    host: ${SMTP_HOST}
+    port: ${SMTP_PORT}
+    username: ${SMTP_USER}
+    password: ${SMTP_PASSWORD}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+          connectiontimeout: 10000
+          timeout: 10000
+          writetimeout: 20000
+
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_IP}:${POSTGRES_PORT}/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    baseline-on-migrate: false
+    clean-disabled: true
+
+  session:
+    jdbc:
+      initialize-schema: never
+    timeout: 30m
+
+questionnaire:
+  questions_file: "classpath:QuestionsData.json"
+
+attempts:
+  commentLimit: 1000
+
+logocenter:
+  email: ${LOGOCENTER_EMAIL}
+  from: ${SMTP_FROM:${SMTP_USER}}
+  commentLimit: 511

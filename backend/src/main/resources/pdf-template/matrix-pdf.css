@@ -1,0 +1,133 @@
+@page {
+  size: 594mm 253mm;
+  margin: 5mm;
+  background-color: #e9efe3;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter Latin', 'Inter Cyrillic', sans-serif;
+  color: #243c33;
+}
+
+/* Сохраняем широкую страницу, а высоту подбираем под компактную матрицу. */
+.pdf-sheet {
+  width: 100%;
+  padding: 14px 4px 8px;
+  border-radius: 17.6px;
+  background-color: #e9efe3;
+  page-break-inside: avoid;
+}
+
+.matrix {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 8px;
+  text-align: center;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+
+/* Фиксированная раскладка распределяет ширину поровну между 18 колонками. */
+.matrix tr {
+  height: 118px;
+}
+
+.matrix th,
+.matrix td.matrix-cell {
+  padding: 7px 3px;
+  border-radius: 10px;
+}
+
+.matrix th {
+  background-color: #243c33;
+  color: #faf8f0;
+  font-weight: 400;
+  vertical-align: middle;
+}
+
+.level-number {
+  font-size: 28px;
+  line-height: 38px;
+  font-weight: 600;
+}
+
+.matrix td.matrix-cell {
+  border: 1.1px solid #d8e1d5;
+  vertical-align: top;
+}
+
+.cell-code {
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+
+/* Каждое слово, включая слова с дефисом, целиком остаётся в одной строке. */
+.word {
+  display: inline-block;
+  vertical-align: top;
+  white-space: nowrap;
+}
+
+/* Палитра assessmentColors, общая для ячеек и легенды. */
+.notused {
+  background-color: #ffffff;
+}
+
+.emerging {
+  background-color: #f9e3a1;
+}
+
+.mastered {
+  background-color: #f5bf8f;
+}
+
+.surpassed {
+  background-color: #d7dad8;
+}
+
+.gap-cell {
+  padding: 0;
+  vertical-align: top;
+}
+
+.legend {
+  margin: 0;
+  padding: 4px 22px;
+  list-style: none;
+  text-align: left;
+  color: #53695e;
+  font-size: 15.4px;
+  line-height: 22px;
+  font-weight: 400;
+}
+
+.legend li {
+  position: relative;
+  padding-left: 33px;
+  margin-bottom: 4px;
+}
+
+.legend li:last-child {
+  margin-bottom: 0;
+}
+
+.legend-swatch {
+  position: absolute;
+  top: 1.1px;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  border: 1.1px solid #d8e1d5;
+  border-radius: 4.4px;
+}
