@@ -8,3 +8,6 @@
 *.iws
 *.iml
 *.ipr
+
+# Local PostgreSQL backup dumps
+/backend/backup_*.sql
