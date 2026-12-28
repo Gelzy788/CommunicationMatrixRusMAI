@@ -113,7 +113,7 @@ export function MatrixResultsListPage() {
                         </p>
                       )}
                       {attempt.sentToCenterAt && (
-                        <p className="text-small text-success">Отправлено в логоцентр</p>
+                        <p className="text-small text-success">Отправлено по почте</p>
                       )}
                     </div>
                     <div className="flex flex-wrap gap-2 sm:shrink-0 lg:gap-4">

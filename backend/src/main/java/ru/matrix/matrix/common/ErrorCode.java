@@ -11,7 +11,7 @@ public enum ErrorCode {
     INVALID_PASSWORD(HttpStatus.FORBIDDEN, "Неверный пароль"),
     NOT_FOUND(HttpStatus.NOT_FOUND, "Объект не найден"),
     EMAIL_TAKEN(HttpStatus.CONFLICT, "Пользователь с таким email уже зарегистрирован"),
-    ALREADY_SENT(HttpStatus.CONFLICT, "Это прохождение уже отправлено в логоцентр"),
+    ALREADY_SENT(HttpStatus.CONFLICT, "Это прохождение уже отправлено по почте"),
     PAYLOAD_TOO_LARGE(HttpStatus.PAYLOAD_TOO_LARGE, "Слишком большой объём данных"),
     MAIL_SEND_FAILED(HttpStatus.BAD_GATEWAY, "Не удалось отправить письмо. Попробуйте позже"),
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Что-то пошло не так. Попробуйте позже");
