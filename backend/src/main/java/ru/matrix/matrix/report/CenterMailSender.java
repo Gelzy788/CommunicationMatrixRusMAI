@@ -17,14 +17,11 @@ import java.nio.charset.StandardCharsets;
 public class CenterMailSender {
     private final JavaMailSender mailSender;
     private final String from;
-    private final String centerEmail;
 
     public CenterMailSender(JavaMailSender mailSender,
-                            @Value("${logocenter.from}") String from,
-                            @Value("${logocenter.email}") String centerEmail) {
+                            @Value("${logocenter.from}") String from) {
         this.mailSender = mailSender;
         this.from = from;
-        this.centerEmail = centerEmail;
     }
 
     public void send(CenterLetter letter) {
@@ -32,13 +29,13 @@ public class CenterMailSender {
         try {
             MimeMessageHelper helper = new MimeMessageHelper(message, true, StandardCharsets.UTF_8.name());
             helper.setFrom(from);
-            helper.setTo(centerEmail);
+            helper.setTo(letter.to());
             helper.setReplyTo(letter.replyTo());
             helper.setSubject(letter.subject());
             helper.setText(letter.body(), false);
             helper.addAttachment(letter.attachmentName(), new ByteArrayResource(letter.pdf()), "application/pdf");
         } catch (MessagingException e) {
-            throw new IllegalStateException("Failed to build mail to logocenter", e);
+            throw new IllegalStateException("Failed to build matrix report email", e);
         }
 
         try {
@@ -48,7 +45,7 @@ public class CenterMailSender {
         }
     }
 
-    public record CenterLetter(String replyTo, String subject, String body,
+    public record CenterLetter(String to, String replyTo, String subject, String body,
                                String attachmentName, byte[] pdf) {
     }
 }

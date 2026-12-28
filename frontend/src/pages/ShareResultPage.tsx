@@ -13,9 +13,9 @@ import { useMatrixHistory } from '@/features/matrix-results/hooks'
 import { apiRequest } from '@/lib/api/client'
 import { ApiError } from '@/lib/api/errors'
 
-const SLOVA_EMAIL = 'negm.ali@mail.ru'
-
 const emailSchema = z.email().max(254)
+
+type Recipient = { recipient: 'SLOVA' } | { recipient: 'CUSTOM'; email: string }
 
 const outline = buttonVariants({
   variant: 'outline',
@@ -61,18 +61,18 @@ function ShareForm({ id }: { id: number }) {
   const [consent, setConsent] = useState(false)
   const [open, setOpen] = useState(false)
 
-  const email = custom ? address.trim() : SLOVA_EMAIL.trim()
+  const email = address.trim()
 
-  const valid = emailSchema.safeParse(email).success
+  const valid = !custom || emailSchema.safeParse(email).success
 
   const send = useMutation({
     retry: false,
 
-    mutationFn: async (recipient: string) => {
+    mutationFn: async (recipient: Recipient) => {
       const data = await apiRequest<unknown>(`/api/attempts/${id}/send`, {
         method: 'POST',
         body: {
-          email: recipient,
+          ...recipient,
           transferConsent: true,
         },
       })
@@ -165,7 +165,7 @@ function ShareForm({ id }: { id: number }) {
       <h1 className="text-h1">Поделиться результатом</h1>
 
       <p className="text-body text-muted-foreground">
-        Выберите логоцентр, которому отправить PDF с результатом ребёнка.
+        Выберите, кому отправить PDF с результатом ребёнка.
       </p>
 
       <div className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-[1.48fr_1fr] lg:gap-6">
@@ -175,7 +175,7 @@ function ShareForm({ id }: { id: number }) {
             event.preventDefault()
 
             if (!locked && valid && consent) {
-              send.mutate(email)
+              send.mutate(custom ? { recipient: 'CUSTOM', email } : { recipient: 'SLOVA' })
             }
           }}
         >
@@ -183,7 +183,7 @@ function ShareForm({ id }: { id: number }) {
             <fieldset disabled={locked} className="grid min-w-0 grid-cols-1 gap-4 lg:gap-5">
               <legend className="mb-4 text-h3 lg:text-h2">Кому отправить?</legend>
 
-              {['Логоцентр «Слова»', 'Мой логоцентр'].map((label, index) => (
+              {['Логоцентр «Слова»', 'На свой email'].map((label, index) => (
                 <label
                   key={label}
                   className="flex min-h-13 cursor-pointer items-center gap-3 rounded-lg border px-4 has-checked:border-primary has-checked:bg-secondary has-checked:font-semibold lg:text-small"
@@ -207,7 +207,7 @@ function ShareForm({ id }: { id: number }) {
               {custom ? (
                 <div className="grid gap-2">
                   <label htmlFor="email" className="text-label">
-                    Email моего логоцентра
+                    Email получателя
                   </label>
 
                   <Input
@@ -216,7 +216,7 @@ function ShareForm({ id }: { id: number }) {
                     required
                     maxLength={254}
                     autoComplete="off"
-                    placeholder="center@example.com"
+                    placeholder="name@example.com"
                     value={address}
                     onChange={(event) => {
                       setAddress(event.target.value)
@@ -231,15 +231,7 @@ function ShareForm({ id }: { id: number }) {
                       : 'Проверьте адрес. Файл содержит данные ребёнка.'}
                   </p>
                 </div>
-              ) : (
-                <div className="rounded-xl bg-secondary p-4 wrap-anywhere lg:row-start-2 lg:bg-transparent lg:p-0 lg:text-small lg:text-muted-foreground">
-                  <p className="text-label lg:hidden">Email получателя</p>
-
-                  {valid
-                    ? email
-                    : 'Адрес логоцентра «Слова» пока не указан. Выберите «Мой логоцентр».'}
-                </div>
-              )}
+              ) : null}
             </fieldset>
           )}
 
@@ -248,7 +240,7 @@ function ShareForm({ id }: { id: number }) {
           {card}
 
           {sent ? (
-            <p role="status">Этот результат уже отправлен в логоцентр.</p>
+            <p role="status">Этот результат уже отправлен по почте.</p>
           ) : (
             <>
               <label className="flex items-start gap-2 text-small text-muted-foreground">
@@ -310,11 +302,9 @@ function ShareForm({ id }: { id: number }) {
           <DialogDescription>Письмо с PDF отправлено на указанный адрес</DialogDescription>
 
           <div className="rounded-xl bg-secondary p-4 wrap-anywhere">
-            <strong>{send.data}</strong>
-
-            <p className="text-small text-muted-foreground">
-              {custom ? 'Мой логоцентр' : 'Логоцентр «Слова»'}
-            </p>
+            <strong>
+              {send.data?.recipient === 'CUSTOM' ? send.data.email : 'Логоцентр «Слова»'}
+            </strong>
           </div>
 
           {card}

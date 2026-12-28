@@ -1,5 +1,6 @@
 package ru.matrix.matrix.report;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import ru.matrix.matrix.attempts.AttemptEntity;
 import ru.matrix.matrix.attempts.AttemptSummaryResponse;
@@ -27,17 +28,20 @@ public class CenterSendService {
     private final UserRepository userRepository;
     private final ChildRepository childRepository;
     private final CenterMailSender mailSender;
+    private final String centerEmail;
 
     public CenterSendService(AttemptsService attemptsService,
                              MatrixReportService reportService,
                              UserRepository userRepository,
                              ChildRepository childRepository,
-                             CenterMailSender mailSender) {
+                             CenterMailSender mailSender,
+                             @Value("${logocenter.email}") String centerEmail) {
         this.attemptsService = attemptsService;
         this.reportService = reportService;
         this.userRepository = userRepository;
         this.childRepository = childRepository;
         this.mailSender = mailSender;
+        this.centerEmail = centerEmail;
     }
 
     public AttemptSummaryResponse send(Long attemptId, Long parentId, SendToCenterRequest request) {
@@ -53,17 +57,23 @@ public class CenterSendService {
 
         byte[] pdf = reportService.buildPdf(attemptsService.toMatrixResult(attempt));
 
+        String recipientEmail = switch (request.recipient()) {
+            case SLOVA -> centerEmail;
+            case CUSTOM -> request.email();
+        };
+
         mailSender.send(new CenterLetter(
-                request.email(),
+                recipientEmail,
+                parent.getEmail(),
                 "Матрица коммуникаций, прохождение №" + attempt.getId() + " " + MAIL_TAG,
-                body(attempt, parent, child, request.email()),
+                body(attempt, parent, child),
                 "matrix-" + attempt.getId() + ".pdf",
                 pdf));
 
         return attemptsService.markSentToCenter(attemptId, parentId);
     }
 
-    private static String body(AttemptEntity attempt, UserEntity parent, ChildEntity child, String contactEmail) {
+    private static String body(AttemptEntity attempt, UserEntity parent, ChildEntity child) {
         return """
                 Родитель: %s
                 Email родителя: %s
@@ -75,7 +85,7 @@ public class CenterSendService {
                 %s
                 """.formatted(
                 parent.getUserFullname(),
-                contactEmail,
+                parent.getEmail(),
                 child.getChildName(),
                 child.getBirthDate() == null ? "—" : child.getBirthDate().format(DATE),
                 attempt.getCompletedAt().atZoneSameInstant(CENTER_ZONE).format(DATE_TIME),
