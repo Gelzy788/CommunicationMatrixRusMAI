@@ -94,19 +94,19 @@ bash ./mvnw test
 
 Примеры: `fe/feat/register-form`, `be/fix/csrf-config`.
 
-Формат коммитов — `<тип>(<область>): <что сделано>`. Примеры:
+Формат коммитов — `<тип>(<область>): <что сделано>`. Описание пишется на английском. Примеры:
 
-- `feat(auth): форма регистрации с валидацией`
-- `fix(api): добавлен CSRF-заголовок в POST-запросы`
-- `feat(attempts): эндпоинт сохранения прохождения`
-- `chore: добавлен react-router`
+- `feat(auth): add registration form with validation`
+- `fix(api): add CSRF header to POST requests`
+- `feat(attempts): add endpoint for saving assessments`
+- `chore: add React Router`
 
 Релиз собирается через pull request из `develop` в `main` после проверок.
 
 ## Команда
 
 - Негм Али Абделазизович — Team Lead, Backend.
-- Королев Лев Игоревич — Backend.
-- Кривцов Ярослав Олегович — Backend.
-- Кузмичев Даниил Евгеньевич — Frontend.
-- Ханукаев Максим Спартакович — Frontend.
+- Королев Лев Игоревич — Backend, Data Analysis.
+- Кривцов Ярослав Олегович — Backend, DevOps.
+- Кузмичев Даниил Евгеньевич — Frontend, UX Design.
+- Ханукаев Максим Спартакович — Frontend, UI Design.
